@@ -18,7 +18,10 @@ const spaceMono = Space_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'PokéDex Terminal — Pokémon Index',
+  title: {
+    default: 'Pokédex',
+    template: '%s · Pokédex',
+  },
   description:
     'A handheld-inspired Pokémon index powered by PokéAPI. Browse all 1,025 Pokémon with base stats, abilities, type matchups, evolutions and key moves.',
 }
