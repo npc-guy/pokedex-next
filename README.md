@@ -16,6 +16,8 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://pokedex.example.com`) to choose the origin used for canonical links and Open Graph metadata. On Vercel it falls back to the production deployment URL, otherwise `http://localhost:3000`.
+
 ## Scripts
 
 | Command | Description |
