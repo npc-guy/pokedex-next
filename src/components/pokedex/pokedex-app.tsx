@@ -3,6 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { prefetchPokemonDetail } from '@/hooks/use-pokemon-detail'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { isTypingTarget } from '@/lib/keyboard'
 import { buildChainPreviews } from '@/lib/pokemon/evolution'
 import type { PokedexIndex } from '@/lib/pokemon/types'
 import { FilterBar, type Filters } from './filter-bar'
@@ -11,13 +12,6 @@ import { PokedexHeader } from './pokedex-header'
 import { PokemonGrid } from './pokemon-grid'
 
 const ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
-
-function isTypingTarget(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
-  )
-}
 
 export function PokedexApp({ index }: { index: PokedexIndex }) {
   const { entries, degraded } = index
