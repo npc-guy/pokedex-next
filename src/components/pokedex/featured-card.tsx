@@ -1,7 +1,8 @@
 'use client'
 
-import { Sparkles, Volume2 } from 'lucide-react'
+import { Sparkles, Star, Volume2 } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useFavorites } from '@/hooks/use-favorites'
 import { GENERATIONS, dexNumber, formatName, spriteUrl } from '@/lib/pokemon/constants'
 import type { IndexEntry, PokemonDetail } from '@/lib/pokemon/types'
 import { cn } from '@/lib/utils'
@@ -14,9 +15,11 @@ interface FeaturedCardProps {
 
 export function FeaturedCard({ entry, detail }: FeaturedCardProps) {
   const [shiny, setShiny] = useState(false)
+  const { favorites, toggle } = useFavorites()
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const name = formatName(entry.name)
   const gen = GENERATIONS.find((g) => g.id === entry.gen)
+  const favorite = favorites.has(entry.id)
 
   const playCry = () => {
     if (!detail?.cry) return
@@ -79,6 +82,21 @@ export function FeaturedCard({ entry, detail }: FeaturedCardProps) {
           >
             <Sparkles aria-hidden="true" className="size-4" />
             {shiny ? 'Shiny on' : 'Shiny'}
+          </button>
+          <button
+            type="button"
+            onClick={() => toggle(entry.id)}
+            aria-pressed={favorite}
+            title={favorite ? 'Remove from favorites' : 'Add to favorites'}
+            className={cn(
+              'px-panel flex size-10 items-center justify-center hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              favorite && 'bg-accent text-accent-foreground hover:bg-accent/90',
+            )}
+          >
+            <Star aria-hidden="true" className={cn('size-4', favorite && 'fill-current')} />
+            <span className="sr-only">
+              {favorite ? `Remove ${name} from favorites` : `Add ${name} to favorites`}
+            </span>
           </button>
           <button
             type="button"

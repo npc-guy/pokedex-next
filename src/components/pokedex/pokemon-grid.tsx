@@ -10,12 +10,22 @@ interface PokemonGridProps {
   entries: IndexEntry[]
   previews: Map<number, ChainPreview>
   selectedId: number | null
+  favorites: ReadonlySet<number>
   hasStats: boolean
   onSelect: (id: number) => void
   onPrefetch: (id: number) => void
 }
 
-export function PokemonGrid({ ref, entries, previews, selectedId, hasStats, onSelect, onPrefetch }: PokemonGridProps) {
+export function PokemonGrid({
+  ref,
+  entries,
+  previews,
+  selectedId,
+  favorites,
+  hasStats,
+  onSelect,
+  onPrefetch,
+}: PokemonGridProps) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2 pr-1 pt-1">
       {entries.length ? (
@@ -31,6 +41,7 @@ export function PokemonGrid({ ref, entries, previews, selectedId, hasStats, onSe
               index={index}
               preview={previews.get(entry.id)}
               selected={entry.id === selectedId}
+              favorite={favorites.has(entry.id)}
               hasStats={hasStats}
               onSelect={onSelect}
               onPrefetch={onPrefetch}

@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { useFavorites } from '@/hooks/use-favorites'
 import { prefetchPokemonDetail } from '@/hooks/use-pokemon-detail'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { isTypingTarget } from '@/lib/keyboard'
@@ -36,6 +37,7 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const gridRef = useRef<HTMLUListElement>(null)
   const docked = useMediaQuery('(min-width: 1024px)', true)
+  const { favorites } = useFavorites()
 
   // Adopt filters encoded in the URL on first paint (deep links, reloads, back/forward).
   useIsomorphicLayoutEffect(() => {
@@ -153,6 +155,7 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
             entries={visible}
             previews={previews}
             selectedId={selectedId}
+            favorites={favorites}
             hasStats={!degraded}
             onSelect={handleSelect}
             onPrefetch={prefetchPokemonDetail}

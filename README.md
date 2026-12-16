@@ -31,6 +31,7 @@ Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://pokedex.example.com`
 - The homepage is a Server Component. `src/lib/pokemon/api.ts` loads the index with a single batched PokéAPI GraphQL query and falls back to the REST API (names and types only) if GraphQL is unavailable.
 - The grid, filters and evolution previews are rendered from that index; no per-card network requests are needed.
 - Search, type and generation filters are mirrored in the URL (`?q=...&type=fire&gen=1`), so filtered views can be shared and survive reloads or back/forward navigation. The Random button opens a random Pokémon from the current results.
+- Favorites are toggled with the star button in the inspector or on a detail page and stored in `localStorage`, so they persist without an account.
 - Selecting a Pokémon fetches its dossier lazily with SWR from `GET /api/pokemon/[id]`. The route handler validates the dex number, assembles the detail from PokéAPI REST endpoints and caches the response.
 - PokéAPI responses are cached in the Next.js data cache for seven days.
 

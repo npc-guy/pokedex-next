@@ -1,5 +1,6 @@
 'use client'
 
+import { Star } from 'lucide-react'
 import { memo, useRef } from 'react'
 import { TYPE_COLORS, dexNumber, formatName, spriteUrl, statTotal } from '@/lib/pokemon/constants'
 import type { ChainPreview } from '@/lib/pokemon/evolution'
@@ -11,6 +12,7 @@ interface PokemonCardProps {
   index: number
   preview: ChainPreview | undefined
   selected: boolean
+  favorite: boolean
   hasStats: boolean
   onSelect: (id: number) => void
   onPrefetch: (id: number) => void
@@ -26,7 +28,16 @@ const HOVER_STATS = [
 const PREFETCH_DELAY = 220
 const MAX_CHAIN_SPRITES = 4
 
-function PokemonCardImpl({ entry, index, preview, selected, hasStats, onSelect, onPrefetch }: PokemonCardProps) {
+function PokemonCardImpl({
+  entry,
+  index,
+  preview,
+  selected,
+  favorite,
+  hasStats,
+  onSelect,
+  onPrefetch,
+}: PokemonCardProps) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const name = formatName(entry.name)
   const members = preview?.members ?? []
@@ -61,8 +72,13 @@ function PokemonCardImpl({ entry, index, preview, selected, hasStats, onSelect, 
         )}
       >
         <span className="flex items-center justify-between">
-          <span className={cn('font-pixel text-[9px]', selected ? 'text-primary' : 'text-muted-foreground')}>
-            {dexNumber(entry.id)}
+          <span className="flex items-center gap-1.5">
+            <span className={cn('font-pixel text-[9px]', selected ? 'text-primary' : 'text-muted-foreground')}>
+              {dexNumber(entry.id)}
+            </span>
+            {favorite ? (
+              <Star aria-hidden="true" className="size-3 fill-accent text-accent" />
+            ) : null}
           </span>
           <span className="flex gap-1" aria-hidden="true">
             {entry.types.map((t) => (
