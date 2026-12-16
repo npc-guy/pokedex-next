@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { DexHeader } from '@/components/pokedex/dex-header'
 import { dexNumber, spriteUrl } from '@/lib/pokemon/constants'
 
 export const metadata: Metadata = {
@@ -9,18 +10,13 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center gap-3 border-b-2 border-border bg-primary px-4 py-3 text-primary-foreground shadow-[inset_0_-4px_0_var(--bevel-dark)]">
-        <span
-          aria-hidden="true"
-          className="size-8 rounded-full border-2 border-border bg-accent shadow-[inset_3px_3px_0_var(--bevel-light),inset_-3px_-3px_0_var(--bevel-dark)]"
-        />
-        <div className="flex flex-col gap-1.5">
-          <p className="font-pixel text-sm leading-none">POKéDEX</p>
-          <p className="font-pixel text-[8px] leading-none opacity-90">
+      <DexHeader
+        status={
+          <>
             SIGNAL LOST<span className="animate-blink">_</span>
-          </p>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <main className="flex flex-1 items-center justify-center p-3">
         <section className="px-panel px-raised flex w-full max-w-xl flex-col">

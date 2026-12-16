@@ -35,3 +35,17 @@ export function findIndexEntry(entries: IndexEntry[], raw: string): IndexEntry |
       lookupKey(entry.name) === key || lookupKey(formatName(entry.name)) === key,
   )
 }
+
+export interface EntryNeighbors {
+  prev: IndexEntry | null
+  next: IndexEntry | null
+}
+
+/** National-dex neighbours for a species id (entries are ordered by dex number). */
+export function getEntryNeighbors(entries: IndexEntry[], id: number): EntryNeighbors {
+  const position = entries.findIndex((entry) => entry.id === id)
+  return {
+    prev: position > 0 ? entries[position - 1] : null,
+    next: position >= 0 && position < entries.length - 1 ? entries[position + 1] : null,
+  }
+}

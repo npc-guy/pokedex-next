@@ -4,7 +4,7 @@ import { cache } from 'react'
 import { PokemonDetailView } from '@/components/pokedex/pokemon-detail-view'
 import { getPokemonDetail, getPokedexIndex } from '@/lib/pokemon/api'
 import { dexNumber, formatLabel, formatName } from '@/lib/pokemon/constants'
-import { findIndexEntry } from '@/lib/pokemon/lookup'
+import { findIndexEntry, getEntryNeighbors } from '@/lib/pokemon/lookup'
 
 interface PokemonPageProps {
   params: Promise<{ name: string }>
@@ -34,5 +34,14 @@ export default async function Page({ params }: PokemonPageProps) {
   if (!entry) notFound()
 
   const detail = await getPokemonDetail(entry.id)
-  return <PokemonDetailView entry={entry} detail={detail} hasStats={!index.degraded} />
+  const { prev, next } = getEntryNeighbors(index.entries, entry.id)
+  return (
+    <PokemonDetailView
+      entry={entry}
+      detail={detail}
+      prev={prev}
+      next={next}
+      hasStats={!index.degraded}
+    />
+  )
 }
