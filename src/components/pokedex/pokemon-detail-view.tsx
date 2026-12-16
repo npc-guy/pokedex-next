@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { DexHeader, ShortcutHints, type ShortcutHint } from './dex-header'
 import { Dossier } from './dossier'
 import { FeaturedCard } from './featured-card'
+import { TeamChip } from './team-chip'
 
 type Neighbor = Pick<IndexEntry, 'id' | 'name'>
 
@@ -66,7 +67,12 @@ export function PokemonDetailView({ entry, detail, prev, next, hasStats }: Pokem
             {dexNumber(entry.id)} · {name.toUpperCase()}
           </>
         }
-        trailing={<ShortcutHints hints={HINTS} />}
+        trailing={
+          <div className="flex items-center gap-3">
+            <TeamChip />
+            <ShortcutHints hints={HINTS} />
+          </div>
+        }
       />
 
       <main className="@container mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 p-3">

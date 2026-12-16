@@ -1,8 +1,9 @@
 'use client'
 
-import { Sparkles, Star, Volume2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Sparkles, Star, Users, Volume2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useFavorites } from '@/hooks/use-favorites'
+import { useTeam } from '@/hooks/use-team'
 import { GENERATIONS, dexNumber, formatName, spriteUrl } from '@/lib/pokemon/constants'
 import type { IndexEntry, PokemonDetail } from '@/lib/pokemon/types'
 import { cn } from '@/lib/utils'
@@ -15,11 +16,34 @@ interface FeaturedCardProps {
 
 export function FeaturedCard({ entry, detail }: FeaturedCardProps) {
   const [shiny, setShiny] = useState(false)
+  const [teamNotice, setTeamNotice] = useState<string | null>(null)
   const { favorites, toggle } = useFavorites()
+  const { ids: teamIds, add: addToTeam, remove: removeFromTeam } = useTeam()
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const name = formatName(entry.name)
   const gen = GENERATIONS.find((g) => g.id === entry.gen)
   const favorite = favorites.has(entry.id)
+  const inTeam = teamIds.includes(entry.id)
+
+  useEffect(() => {
+    if (!teamNotice) return
+    const timer = setTimeout(() => setTeamNotice(null), 3000)
+    return () => clearTimeout(timer)
+  }, [teamNotice])
+
+  const toggleTeam = () => {
+    if (inTeam) {
+      removeFromTeam(entry.id)
+      setTeamNotice(null)
+      return
+    }
+    const result = addToTeam(entry.id)
+    if (result === 'full') {
+      setTeamNotice('TEAM FULL · REMOVE ONE FIRST')
+    } else if (result === 'added') {
+      setTeamNotice(null)
+    }
+  }
 
   const playCry = () => {
     if (!detail?.cry) return
@@ -100,6 +124,21 @@ export function FeaturedCard({ entry, detail }: FeaturedCardProps) {
           </button>
           <button
             type="button"
+            onClick={toggleTeam}
+            aria-pressed={inTeam}
+            title={inTeam ? 'Remove from team' : 'Add to team'}
+            className={cn(
+              'px-panel flex size-10 items-center justify-center hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+              inTeam && 'bg-accent text-accent-foreground hover:bg-accent/90',
+            )}
+          >
+            <Users aria-hidden="true" className="size-4" />
+            <span className="sr-only">
+              {inTeam ? `Remove ${name} from team` : `Add ${name} to team`}
+            </span>
+          </button>
+          <button
+            type="button"
             onClick={playCry}
             disabled={!detail?.cry}
             className="px-panel flex size-10 items-center justify-center hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40"
@@ -108,6 +147,16 @@ export function FeaturedCard({ entry, detail }: FeaturedCardProps) {
             <span className="sr-only">Play {name}&apos;s cry</span>
           </button>
         </div>
+
+        {teamNotice ? (
+          <p
+            role="status"
+            aria-live="polite"
+            className="border-2 border-primary bg-primary/10 p-2 font-pixel text-[8px] leading-relaxed text-primary"
+          >
+            {teamNotice}
+          </p>
+        ) : null}
       </div>
     </article>
   )
