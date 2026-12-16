@@ -21,15 +21,6 @@ export const metadata: Metadata = {
   title: 'PokéDex Terminal — Pokémon Index',
   description:
     'A handheld-inspired Pokémon index powered by PokéAPI. Browse all 1,025 Pokémon with base stats, abilities, type matchups, evolutions and key moves.',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
-    ],
-    apple: '/apple-icon.png',
-  },
 }
 
 export const viewport: Viewport = {
