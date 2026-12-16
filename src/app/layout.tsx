@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Press_Start_2P, Space_Mono } from 'next/font/google'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site'
 import './globals.css'
 
 const pressStart = Press_Start_2P({
@@ -18,12 +19,23 @@ const spaceMono = Space_Mono({
 })
 
 export const metadata: Metadata = {
-  title: {
-    default: 'Pokédex',
-    template: '%s · Pokédex',
+  metadataBase: SITE_URL,
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en_US',
+    url: '/',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
-  description:
-    'A handheld-inspired Pokémon index powered by PokéAPI. Browse all 1,025 Pokémon with base stats, abilities, type matchups, evolutions and key moves.',
+  twitter: {
+    card: 'summary',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 }
 
 export const viewport: Viewport = {

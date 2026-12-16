@@ -5,6 +5,7 @@ import { PokemonDetailView } from '@/components/pokedex/pokemon-detail-view'
 import { getPokemonDetail, getPokedexIndex } from '@/lib/pokemon/api'
 import { dexNumber, formatLabel, formatName } from '@/lib/pokemon/constants'
 import { findIndexEntry, getEntryNeighbors } from '@/lib/pokemon/lookup'
+import { SITE_NAME } from '@/lib/site'
 
 interface PokemonPageProps {
   params: Promise<{ name: string }>
@@ -22,9 +23,25 @@ export async function generateMetadata({ params }: PokemonPageProps): Promise<Me
 
   const displayName = formatName(entry.name)
   const types = entry.types.map(formatLabel).join('/')
+  const description = `${displayName} ${dexNumber(entry.id)} — ${types ? `${types} ` : ''}Pokémon. Base stats, abilities, type matchups, evolutions and key moves.`
   return {
     title: displayName,
-    description: `${displayName} ${dexNumber(entry.id)} — ${types ? `${types} ` : ''}Pokémon. Base stats, abilities, type matchups, evolutions and key moves.`,
+    description,
+    alternates: { canonical: `/${entry.name}` },
+    // The root layout's title templates append "· Pokédex" to these strings.
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      locale: 'en_US',
+      url: `/${entry.name}`,
+      title: displayName,
+      description,
+    },
+    twitter: {
+      card: 'summary',
+      title: displayName,
+      description,
+    },
   }
 }
 
