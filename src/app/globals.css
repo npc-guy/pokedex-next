@@ -1,0 +1,148 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Handheld palette — 5 UI colors:
+ *   ink     #1B1F2A  borders, text, hard shadows
+ *   paper   #F7F8F3  panels / cards (LCD-white)
+ *   shell   #C9D3D9  page background (DS hinge gray-blue)
+ *   red     #E3350D  Pokédex brand / selection
+ *   blue    #2F6FDB  stat bars, focus, HUD accents
+ * Type badge swatches are data-encoding and live in lib/pokemon/constants.ts.
+ */
+:root {
+  color-scheme: light;
+  --background: #c9d3d9;
+  --foreground: #1b1f2a;
+  --card: #f7f8f3;
+  --card-foreground: #1b1f2a;
+  --popover: #f7f8f3;
+  --popover-foreground: #1b1f2a;
+  --primary: #e3350d;
+  --primary-foreground: #f7f8f3;
+  --secondary: #dfe5e9;
+  --secondary-foreground: #1b1f2a;
+  --muted: #dfe5e9;
+  --muted-foreground: #4a5262;
+  --accent: #2f6fdb;
+  --accent-foreground: #f7f8f3;
+  --destructive: #e3350d;
+  --border: #1b1f2a;
+  --input: #1b1f2a;
+  --ring: #2f6fdb;
+  --radius: 0.25rem;
+
+  --bevel-light: color-mix(in srgb, #ffffff 85%, transparent);
+  --bevel-dark: color-mix(in srgb, #1b1f2a 18%, transparent);
+  --scanline: color-mix(in srgb, #1b1f2a 6%, transparent);
+}
+
+@theme inline {
+  --font-sans: var(--font-space-mono), ui-monospace, monospace;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  --font-pixel: var(--font-press-start), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  --animate-scan: scan 1.6s linear infinite;
+  --animate-blink: blink 1s steps(2, start) infinite;
+  --animate-boot: boot 0.9s steps(8) both;
+
+  @keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(400%); }
+  }
+  @keyframes blink {
+    to { visibility: hidden; }
+  }
+  @keyframes boot {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@layer components {
+  /* 2px pixel border + raised bevel, like a DS status window */
+  .px-panel {
+    border: 2px solid var(--border);
+    background-color: var(--card);
+    box-shadow:
+      inset 2px 2px 0 var(--bevel-light),
+      inset -2px -2px 0 var(--bevel-dark);
+  }
+  /* Sunken LCD well */
+  .px-well {
+    border: 2px solid var(--border);
+    background-color: var(--muted);
+    box-shadow:
+      inset 2px 2px 0 var(--bevel-dark),
+      inset -2px -2px 0 var(--bevel-light);
+  }
+  .px-scanlines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2px,
+      var(--scanline) 2px,
+      var(--scanline) 3px
+    );
+  }
+  .sprite {
+    image-rendering: pixelated;
+  }
+  .card-cv {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 176px;
+  }
+}
+
+/* Utility (not component) so it composes with hover:/focus-visible: variants */
+@utility px-raised {
+  box-shadow:
+    inset 2px 2px 0 var(--bevel-light),
+    inset -2px -2px 0 var(--bevel-dark),
+    4px 4px 0 var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
