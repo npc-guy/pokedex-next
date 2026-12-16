@@ -1,25 +1,57 @@
 'use client'
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { prefetchPokemonDetail } from '@/hooks/use-pokemon-detail'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { isTypingTarget } from '@/lib/keyboard'
 import { buildChainPreviews } from '@/lib/pokemon/evolution'
+import {
+  EMPTY_FILTERS,
+  filtersEqual,
+  parseFilters,
+  serializeFilters,
+  type Filters,
+} from '@/lib/pokemon/filters'
 import { matchesEntryQuery } from '@/lib/pokemon/lookup'
 import type { PokedexIndex } from '@/lib/pokemon/types'
-import { FilterBar, type Filters } from './filter-bar'
+import { FilterBar } from './filter-bar'
 import { Inspector } from './inspector'
 import { PokedexHeader } from './pokedex-header'
 import { PokemonGrid } from './pokemon-grid'
 
 const ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export function PokedexApp({ index }: { index: PokedexIndex }) {
   const { entries, degraded } = index
-  const [filters, setFilters] = useState<Filters>({ query: '', type: 'all', gen: 'all' })
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const gridRef = useRef<HTMLUListElement>(null)
   const docked = useMediaQuery('(min-width: 1024px)', true)
+
+  // Adopt filters encoded in the URL on first paint (deep links, reloads, back/forward).
+  useIsomorphicLayoutEffect(() => {
+    const fromUrl = parseFilters(new URLSearchParams(window.location.search))
+    setFilters((current) => (filtersEqual(current, fromUrl) ? current : fromUrl))
+  }, [])
+
+  const handleFiltersChange = useCallback((next: Filters) => {
+    setFilters(next)
+    const qs = serializeFilters(next)
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`,
+    )
+  }, [])
 
   const previews = useMemo(() => buildChainPreviews(entries), [entries])
   const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries])
@@ -93,6 +125,15 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
 
   const handleSelect = useCallback((id: number) => setSelectedId(id), [])
 
+  const handleRandom = useCallback(() => {
+    if (!visible.length) return
+    const pool = visible.length > 1 ? visible.filter((entry) => entry.id !== selectedId) : visible
+    const pick = pool[Math.floor(Math.random() * pool.length)]
+    if (!pick) return
+    setSelectedId(pick.id)
+    if (docked) focusCard(pick.id)
+  }, [visible, selectedId, docked, focusCard])
+
   return (
     <div className="flex h-dvh flex-col">
       <PokedexHeader total={entries.length} degraded={degraded} />
@@ -100,7 +141,13 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
       <div className="flex min-h-0 flex-1 gap-3 p-3">
         <main className="flex min-w-0 flex-1 flex-col gap-3">
           <h1 className="sr-only">Pokémon Index</h1>
-          <FilterBar filters={filters} onChange={setFilters} resultCount={visible.length} total={entries.length} />
+          <FilterBar
+            filters={filters}
+            onChange={handleFiltersChange}
+            onRandom={handleRandom}
+            resultCount={visible.length}
+            total={entries.length}
+          />
           <PokemonGrid
             ref={gridRef}
             entries={visible}

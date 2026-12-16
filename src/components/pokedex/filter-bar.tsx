@@ -1,18 +1,13 @@
 'use client'
 
-import { Search, X } from 'lucide-react'
+import { Dices, Search, X } from 'lucide-react'
 import { GENERATIONS, TYPE_NAMES } from '@/lib/pokemon/constants'
-import type { TypeName } from '@/lib/pokemon/types'
-
-export interface Filters {
-  query: string
-  type: TypeName | 'all'
-  gen: number | 'all'
-}
+import type { Filters } from '@/lib/pokemon/filters'
 
 interface FilterBarProps {
   filters: Filters
   onChange: (next: Filters) => void
+  onRandom: () => void
   resultCount: number
   total: number
 }
@@ -20,7 +15,7 @@ interface FilterBarProps {
 const selectClass =
   'px-well h-10 appearance-none bg-card pl-2 pr-7 font-pixel text-[9px] uppercase outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
-export function FilterBar({ filters, onChange, resultCount, total }: FilterBarProps) {
+export function FilterBar({ filters, onChange, onRandom, resultCount, total }: FilterBarProps) {
   const isFiltered = filters.query !== '' || filters.type !== 'all' || filters.gen !== 'all'
 
   return (
@@ -75,6 +70,18 @@ export function FilterBar({ filters, onChange, resultCount, total }: FilterBarPr
           </select>
           <Chevron />
         </label>
+
+        <button
+          type="button"
+          onClick={onRandom}
+          disabled={resultCount === 0}
+          aria-label="Pick a random Pokémon"
+          title="Random Pokémon"
+          className="px-panel flex h-10 w-10 shrink-0 items-center justify-center gap-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-3"
+        >
+          <Dices aria-hidden="true" className="size-4" />
+          <span className="hidden font-pixel text-[9px] uppercase sm:inline">Random</span>
+        </button>
 
         {isFiltered ? (
           <button
