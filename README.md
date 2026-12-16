@@ -1,6 +1,6 @@
 # pokedex-next
 
-A handheld-inspired Pokédex built with Next.js, React, TypeScript and Tailwind CSS. Browse all 1,025 Pokémon, filter by name, type or generation, and open a dossier with base stats, abilities, type matchups, evolutions and key moves.
+A handheld-inspired Pokédex built with Next.js, React, TypeScript and Tailwind CSS. Browse all 1,025 Pokémon, filter by name, type or generation, open a dossier with base stats, abilities, type matchups, evolutions and key moves, save favorites, and build a team of six with `/team`.
 
 ## Requirements
 
@@ -32,6 +32,7 @@ Optionally set `NEXT_PUBLIC_SITE_URL` (for example `https://pokedex.example.com`
 - The grid, filters and evolution previews are rendered from that index; no per-card network requests are needed.
 - Search, type and generation filters are mirrored in the URL (`?q=...&type=fire&gen=1`), so filtered views can be shared and survive reloads or back/forward navigation. The Random button opens a random Pokémon from the current results.
 - Favorites are toggled with the star button in the inspector or on a detail page and stored in `localStorage`, so they persist without an account.
+- The Team Builder at `/team` stores a squad of up to six Pokémon in `localStorage`, with quick-add search, combined base stats and an 18-type team defense chart.
 - Selecting a Pokémon fetches its dossier lazily with SWR from `GET /api/pokemon/[id]`. The route handler validates the dex number, assembles the detail from PokéAPI REST endpoints and caches the response.
 - PokéAPI responses are cached in the Next.js data cache for seven days.
 
@@ -42,8 +43,8 @@ src/
   app/                 App Router entry points and the detail route
   components/pokedex/  Pokédex UI
   components/ui/       Shared UI primitives
-  hooks/               Client hooks (media query, detail fetching)
-  lib/pokemon/         PokéAPI client, types, constants and evolution helpers
+  hooks/               Client hooks (media query, detail fetching, favorites, team)
+  lib/pokemon/         PokéAPI client, types, constants and index/team helpers
   lib/utils.ts         Class name helper
 ```
 
