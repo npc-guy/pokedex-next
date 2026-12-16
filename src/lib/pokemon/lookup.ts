@@ -36,6 +36,28 @@ export function findIndexEntry(entries: IndexEntry[], raw: string): IndexEntry |
   )
 }
 
+/**
+ * Search match for the index grid. Accepts a dex number ("6", "#006") or a
+ * name fragment tolerant of case, punctuation, spacing and accents
+ * ("Mr Mime", "Nidoran♀", "farfetch", "Flabebe").
+ */
+export function matchesEntryQuery(entry: IndexEntry, query: string): boolean {
+  const value = query.trim()
+  if (!value) return true
+
+  const numeric = value.replace(/^#/, '')
+  if (/^\d+$/.test(numeric)) {
+    const digits = numeric.replace(/^0+(?=\d)/, '')
+    // "#006" and "006" target one dex number; plain "6" also matches #0060–#0069, #0600–#0699.
+    if (value.startsWith('#') || digits !== numeric) return entry.id === Number(digits)
+    return String(entry.id).startsWith(digits)
+  }
+
+  const key = lookupKey(value)
+  if (!key) return false
+  return lookupKey(entry.name).includes(key) || lookupKey(formatName(entry.name)).includes(key)
+}
+
 export interface EntryNeighbors {
   prev: IndexEntry | null
   next: IndexEntry | null

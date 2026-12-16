@@ -5,6 +5,7 @@ import { prefetchPokemonDetail } from '@/hooks/use-pokemon-detail'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { isTypingTarget } from '@/lib/keyboard'
 import { buildChainPreviews } from '@/lib/pokemon/evolution'
+import { matchesEntryQuery } from '@/lib/pokemon/lookup'
 import type { PokedexIndex } from '@/lib/pokemon/types'
 import { FilterBar, type Filters } from './filter-bar'
 import { Inspector } from './inspector'
@@ -25,12 +26,10 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
 
   const deferredFilters = useDeferredValue(filters)
   const visible = useMemo(() => {
-    const q = deferredFilters.query.trim().toLowerCase().replace(/^#0*/, '')
     return entries.filter((e) => {
       if (deferredFilters.type !== 'all' && !e.types.includes(deferredFilters.type)) return false
       if (deferredFilters.gen !== 'all' && e.gen !== deferredFilters.gen) return false
-      if (!q) return true
-      return /^\d+$/.test(q) ? String(e.id).startsWith(q) : e.name.includes(q.replace(/\s+/g, '-'))
+      return matchesEntryQuery(e, deferredFilters.query)
     })
   }, [entries, deferredFilters])
 
