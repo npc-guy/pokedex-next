@@ -21,7 +21,7 @@ import {
   serializeFilters,
   type Filters,
 } from '@/lib/pokemon/filters'
-import { matchesEntryQuery } from '@/lib/pokemon/lookup'
+import { findIndexEntryFromPath, matchesEntryQuery } from '@/lib/pokemon/lookup'
 import type { PokedexIndex } from '@/lib/pokemon/types'
 import { FilterBar } from './filter-bar'
 import { Inspector } from './inspector'
@@ -31,6 +31,14 @@ import { PokemonGrid } from './pokemon-grid'
 const ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
+type HistoryMode = 'push' | 'replace'
+
+/** Canonical query string for the filters currently encoded in the URL. */
+function currentFiltersQuery() {
+  const qs = serializeFilters(parseFilters(new URLSearchParams(window.location.search)))
+  return qs ? `?${qs}` : ''
+}
+
 export function PokedexApp({ index }: { index: PokedexIndex }) {
   const { entries, degraded } = index
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
@@ -39,11 +47,26 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
   const docked = useMediaQuery('(min-width: 1024px)', true)
   const { favorites } = useFavorites()
 
-  // Adopt filters encoded in the URL on first paint (deep links, reloads, back/forward).
+  // Adopt filters and any inspector selection encoded in the URL on first paint
+  // (deep links, reloads, back/forward, or returning from another route).
   useIsomorphicLayoutEffect(() => {
     const fromUrl = parseFilters(new URLSearchParams(window.location.search))
     setFilters((current) => (filtersEqual(current, fromUrl) ? current : fromUrl))
-  }, [])
+    const fromPath = findIndexEntryFromPath(entries, window.location.pathname)
+    if (fromPath) setSelectedId(fromPath.id)
+  }, [entries])
+
+  // Back/Forward between pushed inspector URLs (and filter changes).
+  useEffect(() => {
+    const onPopState = () => {
+      const fromUrl = parseFilters(new URLSearchParams(window.location.search))
+      setFilters((current) => (filtersEqual(current, fromUrl) ? current : fromUrl))
+      const fromPath = findIndexEntryFromPath(entries, window.location.pathname)
+      setSelectedId(fromPath ? fromPath.id : null)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [entries])
 
   const handleFiltersChange = useCallback((next: Filters) => {
     setFilters(next)
@@ -69,6 +92,22 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
 
   const selected = selectedId ? byId.get(selectedId) : undefined
 
+  /** Update the inspector selection and mirror it in the URL without leaving the home route. */
+  const selectEntry = useCallback(
+    (id: number, mode: HistoryMode = 'push') => {
+      const entry = byId.get(id)
+      if (!entry) return
+      setSelectedId(id)
+
+      const path = `/${entry.name}`
+      if (mode === 'push' && window.location.pathname === path) return
+      const url = `${path}${currentFiltersQuery()}${window.location.hash}`
+      if (mode === 'push') window.history.pushState(null, '', url)
+      else window.history.replaceState(null, '', url)
+    },
+    [byId],
+  )
+
   const focusCard = useCallback((id: number) => {
     const card = gridRef.current?.querySelector<HTMLButtonElement>(`[data-dex-id="${id}"] button`)
     card?.focus({ preventScroll: true })
@@ -78,6 +117,7 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
   const close = useCallback(() => {
     const id = selectedId
     setSelectedId(null)
+    window.history.replaceState(null, '', `/${currentFiltersQuery()}${window.location.hash}`)
     if (id) requestAnimationFrame(() => focusCard(id))
   }, [selectedId, focusCard])
 
@@ -87,10 +127,10 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
       const current = list.findIndex((e) => e.id === selectedId)
       const next = list[Math.min(list.length - 1, Math.max(0, (current === -1 ? 0 : current) + delta))]
       if (!next) return
-      setSelectedId(next.id)
+      selectEntry(next.id, 'replace')
       if (docked) focusCard(next.id)
     },
-    [visible, entries, selectedId, docked, focusCard],
+    [visible, entries, selectedId, docked, focusCard, selectEntry],
   )
 
   useEffect(() => {
@@ -118,23 +158,23 @@ export function PokedexApp({ index }: { index: PokedexIndex }) {
       if (!next) return
       e.preventDefault()
 
-      if (selectedId) setSelectedId(next.id)
+      if (selectedId) selectEntry(next.id, 'replace')
       if (docked || !selectedId) focusCard(next.id)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [visible, selectedId, docked, close, focusCard])
+  }, [visible, selectedId, docked, close, focusCard, selectEntry])
 
-  const handleSelect = useCallback((id: number) => setSelectedId(id), [])
+  const handleSelect = useCallback((id: number) => selectEntry(id, 'push'), [selectEntry])
 
   const handleRandom = useCallback(() => {
     if (!visible.length) return
     const pool = visible.length > 1 ? visible.filter((entry) => entry.id !== selectedId) : visible
     const pick = pool[Math.floor(Math.random() * pool.length)]
     if (!pick) return
-    setSelectedId(pick.id)
+    selectEntry(pick.id, 'push')
     if (docked) focusCard(pick.id)
-  }, [visible, selectedId, docked, focusCard])
+  }, [visible, selectedId, docked, focusCard, selectEntry])
 
   return (
     <div className="flex h-dvh flex-col">

@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { usePokemonDetail } from '@/hooks/use-pokemon-detail'
 import { formatName } from '@/lib/pokemon/constants'
@@ -75,6 +75,14 @@ export function Inspector({ entry, docked, hasStats, onClose, onStep, onSelect }
           <IconButton label="Next Pokémon" onClick={() => onStep(1)}>
             <ChevronRight aria-hidden="true" className="size-4" />
           </IconButton>
+          <a
+            href={`/${entry.name}`}
+            title="Open full page"
+            aria-label={`Open ${name} full page`}
+            className="px-panel flex size-8 items-center justify-center hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <ExternalLink aria-hidden="true" className="size-4" />
+          </a>
           <IconButton ref={closeRef} label="Close inspector (Esc)" onClick={onClose}>
             <X aria-hidden="true" className="size-4" />
           </IconButton>
