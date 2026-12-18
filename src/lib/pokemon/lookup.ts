@@ -37,6 +37,21 @@ export function findIndexEntry(entries: IndexEntry[], raw: string): IndexEntry |
 }
 
 /**
+ * Resolve a single-segment URL pathname ("/charizard", "/6") to an index entry,
+ * ignoring trailing slashes and percent-encoding. Multi-segment paths are ignored.
+ */
+export function findIndexEntryFromPath(entries: IndexEntry[], pathname: string): IndexEntry | undefined {
+  const segment = pathname.replace(/^\/+|\/+$/g, '')
+  if (!segment || segment.includes('/')) return undefined
+
+  try {
+    return findIndexEntry(entries, decodeURIComponent(segment))
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * Search match for the index grid. Accepts a dex number ("6", "#006") or a
  * name fragment tolerant of case, punctuation, spacing and accents
  * ("Mr Mime", "Nidoran♀", "farfetch", "Flabebe").
