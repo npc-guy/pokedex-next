@@ -6,6 +6,7 @@ import { TYPE_COLORS, dexNumber, formatName, spriteUrl, statTotal } from '@/lib/
 import type { ChainPreview } from '@/lib/pokemon/evolution'
 import type { IndexEntry } from '@/lib/pokemon/types'
 import { cn } from '@/lib/utils'
+import { useRouter } from 'next/navigation'
 
 interface PokemonCardProps {
   entry: IndexEntry
@@ -52,12 +53,19 @@ function PokemonCardImpl({
     if (timer.current) clearTimeout(timer.current)
   }
 
+  const router = useRouter();
+
+  const handleHardClick = () => {
+    onSelect(entry.id);
+    router.push(`/${entry.name}`);
+  }
+
   return (
     <li className="card-cv" data-dex-id={entry.id}>
       <button
         type="button"
         data-dex-index={index}
-        onClick={() => onSelect(entry.id)}
+        onClick={handleHardClick}
         onMouseEnter={schedulePrefetch}
         onMouseLeave={cancelPrefetch}
         onFocus={schedulePrefetch}
